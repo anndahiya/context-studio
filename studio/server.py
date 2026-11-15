@@ -59,6 +59,11 @@ def bad(msg, code="bad_request", status=400):
 def after(conn):
     org.backfill(conn)
     coverage.ensure_stage(conn)
+    try:  # a measure drafted just now gets the expected figure kept with the sources, as it would at start
+        measurecheck.load_reference_figures(conn, store.SOURCES_DIR)
+        conn.commit()
+    except Exception:
+        conn.rollback()
 
 
 def sync_measures(r):

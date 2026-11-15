@@ -620,11 +620,13 @@ def _apply_one(conn, ctx, wb, ch, actor):
             else:
                 store.add_relation(conn, "concept", cid, "maps_to", "asset", row_id, "approved", "human", 1.0, {"how": "Linked by a person in the workbook."})
             return True
-        if col_key == "meaning" and terms:
-            review.patch_concept(conn, terms[0], {"definition": value}, actor)
+        weak = K.weak_term(row_id) if terms else None
+        if col_key == "meaning" and terms and not (weak and not weak["specific"]):
+            # a broad term (the data set's own subject) is not this field's meaning: write to the specific term, or keep it on the field
+            review.patch_concept(conn, weak["specific"] if weak else terms[0], {"definition": value}, actor)
             _drop_overlay(conn, ctx, tab, row_id, col_key)
             return True
-        if col_key == "sensitivity" and terms and value:
+        if col_key == "sensitivity" and terms and value and not weak:
             review.patch_concept(conn, terms[0], {"sensitivity": value.lower()}, actor)
             _drop_overlay(conn, ctx, tab, row_id, col_key)
             return True

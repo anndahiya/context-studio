@@ -873,6 +873,7 @@ class V2(unittest.TestCase):
         subject = know.Know(CONN)._terms_on(HDR)[0]
         for f in fields:
             CONN.execute("UPDATE relations SET status='rejected' WHERE to_id=? AND predicate='maps_to'", (f,))
+            CONN.execute("DELETE FROM wb_cells WHERE row_id=? AND col='meaning'", (f,))
             CONN.execute("INSERT OR REPLACE INTO relations(id,from_kind,from_id,predicate,to_kind,to_id,status,origin,confidence,detail_json) VALUES(?,?,?,?,?,?,?,?,?,?)",
                          ("rel-weak-" + f[-8:], "concept", subject, "maps_to", "asset", f, "approved", "auto", 0.6, "{}"))
         CONN.commit()

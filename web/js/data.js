@@ -184,7 +184,7 @@ async function renderWorkbook(ctx) {
     // one main action for this person, then "See on the map", then everything else in one menu
     let main = null;
     if (wbk.can_approve && ready) main = btn('Approve all of it', { kind: 'primary', icon: 'check', onClick: () => review('approve', {}) });
-    else if (canEdit() && sk !== 'approved') main = btn('Send for approval', { kind: 'primary', icon: 'arrow', disabled: ready || needs > 0, title: ready ? 'Already with the owner' : (needs > 0 ? `${needs} needed cell${needs === 1 ? '' : 's'} still need you` : 'Send to the owner to approve'), onClick: submit });
+    else if (canEdit() && sk !== 'approved') main = btn('Send for approval', { kind: 'primary', icon: 'arrow', disabled: ready || needs > 0, title: ready ? 'Already with the owner' : (needs > 0 ? `${needs} needed cell${needs === 1 ? '' : 's'} still need${needs === 1 ? 's' : ''} you` : 'Send to the owner to approve'), onClick: submit });
     const more = actionMenu('More', [
       { label: 'Download Excel', icon: 'download', href: '/api/datasets/' + enc(id) + '/workbook.xlsx' + qs({ person: getPerson() }), download: (dsName().replace(/[^\w]+/g, '_') || 'workbook') + '.xlsx' },
       { label: 'Download as Ossie', icon: 'download', title: 'A file in the open standard (Apache Ossie) that other tools can read. Items not confirmed yet are marked as drafts.', onClick: async () => { const ok = await downloadFile('/api/ossie/export' + qs({ scope: 'dataset', id, drafts: '1', person: getPerson() }), 'meridian-' + (dsName().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'data-set') + '.ossie.yaml', (m) => { if (m) toast(m, 'bad'); }); if (ok) toast('The Ossie file was downloaded.'); } },
