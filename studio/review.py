@@ -167,6 +167,11 @@ def patch_concept(conn, cid, data, actor):
         before["labels"] = [l["label"] for l in store.get_labels(conn, cid)]
         before.update({k: c["spec"].get(k) for k in SPEC_FIELDS})
         _apply(conn, c, data, actor)
+        # a field a person changed no longer comes from where the first draft took it, so its source note goes
+        fsrc = (c.get("spec") or {}).get("field_sources") or {}
+        for k in list(fsrc):
+            if k in data and k in before and (c.get(k) if k in TOP_FIELDS else c["spec"].get(k)) != before.get(k):
+                fsrc.pop(k)
         changed = any(c.get(k) != before.get(k) for k in TOP_FIELDS) or any(c["spec"].get(k) != before.get(k) for k in SPEC_FIELDS) or "category" in data
         if "also_called" in data and isinstance(data["also_called"], list):
             wanted = [s.strip() for s in data["also_called"] if s and s.strip()]

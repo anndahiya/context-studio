@@ -272,6 +272,10 @@ export function factRow(label, value, state, o = {}) {
 }
 
 // Humanise a technical field name or an internal asset locator into words.
+// Plain names for the kinds of system in the inventory.
+export const SYSTEM_KINDS = { application: 'Application', database: 'Database', api: 'Service (API)', bi: 'Reporting tool', document_repository: 'Document library', ai_system: 'AI system' };
+export const systemKind = (k) => SYSTEM_KINDS[k] || words(k);
+
 export function words(s) {
   return String(s || '').replace(/[_\-.]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^./, (c) => c.toUpperCase()).replace(/^Ai\b/, 'AI');
 }

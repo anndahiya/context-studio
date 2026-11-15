@@ -1,9 +1,9 @@
-import { h, mount, icon, chip, btn, loading, errorState, emptyState, num, plural, pageHeader, pager, toast, when, words, field, debounce } from './ui.js';
+import { h, mount, icon, chip, btn, loading, errorState, emptyState, num, plural, pageHeader, pager, toast, when, words, field, debounce, SYSTEM_KINDS, systemKind } from './ui.js';
 import { get, post, pref, qs } from './api.js';
 import { scanAll, writeDraft } from './actions.js';
 import { go, routeFor } from './main.js';
 
-const KINDS = { application: 'Application', database: 'Database', api: 'Service (API)', bi: 'Reporting tool', document_repository: 'Document library', ai_system: 'AI system' };
+const KINDS = SYSTEM_KINDS;
 
 export async function render(ctx) {
   const [sysRes, srcRes] = await Promise.all([get('/api/systems'), get('/api/sources')]);
@@ -39,7 +39,7 @@ export async function render(ctx) {
         const b = btn(s.status === 'scanned' ? 'Scan again' : 'Scan', { icon: 'refresh', size: 'sm', onClick: (e) => doScan([s.id], e.currentTarget) });
         return h('article', { class: 'src-card' },
           h('div', { class: 'src-top' }, h('h3', null, s.name), s.status === 'scanned' ? chip('Scanned', 'good') : chip('Not scanned yet', 'warn')),
-          h('p', { class: 'muted small' }, `${s.domain} · ${s.kind_label || words(s.kind)}`),
+          h('p', { class: 'muted small' }, `${s.domain} · ${s.kind_label || systemKind(s.kind)}`),
           h('p', null, s.summary || 'Nothing scanned yet. Scan to see what is inside.'),
           s.scanned_at && h('p', { class: 'muted small' }, 'Last scanned ' + when(s.scanned_at) + (s.new || s.changed || s.gone ? ` · ${s.new} new, ${s.changed} changed, ${s.gone} gone` : '')),
           b);

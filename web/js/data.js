@@ -1,5 +1,5 @@
 // Data: the Domain > Subdomain > Data set browser, "Add data", and the data set workbook (one place per data set).
-import { h, qualSpan, mount, clear, icon, chip, btn, linkBtn, loading, errorState, emptyState, num, plural, pageHeader, field, progressBar, tabBar, toast, dialog, confirmDialog, promptDialog, pageHead, actionMenu, workStatus, workStatusWord, statusKey, progressOf, stateLegend, crumb, whoLine, thingLink, notAvailable, debounce, words } from './ui.js';
+import { h, qualSpan, mount, clear, icon, chip, btn, linkBtn, loading, errorState, emptyState, num, plural, pageHeader, field, progressBar, tabBar, toast, dialog, confirmDialog, promptDialog, pageHead, actionMenu, workStatus, workStatusWord, statusKey, progressOf, stateLegend, crumb, whoLine, thingLink, notAvailable, debounce, words, systemKind } from './ui.js';
 import { get, post, patch, api, enc, qs, getPerson, getState, cached } from './api.js';
 import { routeFor, go, mapHref } from './main.js';
 import { createGrid } from './grid.js';
@@ -100,7 +100,7 @@ export async function addDataDialog(org, preset) {
       const fill = () => {
         const t = q.value.trim().toLowerCase();
         const hits = systems.filter((s) => !t || (s.name || '').toLowerCase().includes(t) || (s.domain || '').toLowerCase().includes(t)).sort((a, b) => ((b.can_connect === true) - (a.can_connect === true)) || ((a.scanned === true) - (b.scanned === true))).slice(0, 40);
-        mount(list, hits.length ? hits.map((s) => h('li', { role: 'option', 'aria-selected': String(picked === s.id) }, h('button', { type: 'button', class: picked === s.id ? 'on' : '', onClick: () => { picked = s.id; fill(); } }, h('b', null, s.name), h('span', { class: 'muted small' }, ' ' + [s.domain, s.kind && words(s.kind), s.can_connect === false ? 'cannot be scanned yet' : (s.scanned ? 'already scanned' : '')].filter(Boolean).join(' · '))))) : h('li', { class: 'muted' }, 'No system matches.'));
+        mount(list, hits.length ? hits.map((s) => h('li', { role: 'option', 'aria-selected': String(picked === s.id) }, h('button', { type: 'button', class: picked === s.id ? 'on' : '', onClick: () => { picked = s.id; fill(); } }, h('b', null, s.name), h('span', { class: 'muted small' }, ' ' + [s.domain, s.kind && systemKind(s.kind), s.can_connect === false ? 'cannot be scanned yet' : (s.scanned ? 'already scanned' : '')].filter(Boolean).join(' · '))))) : h('li', { class: 'muted' }, 'No system matches.'));
       };
       q.addEventListener('input', fill); fill();
       pane = [h('p', { class: 'muted' }, 'Choose a system that is already on the list. It is scanned, the assistant fills in what it can from your documents and marks its own guesses as suggestions, and the workbook opens.'), q, list];

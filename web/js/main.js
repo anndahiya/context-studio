@@ -178,6 +178,7 @@ function buildTop() {
     const p = peopleList.find((x) => x.id === e.target.value);
     setPerson(p ? p.id : '', p ? p.name : '');
     toast('Now viewing as ' + (p ? p.name : 'nobody') + '.');
+    currentKey = null; // a different person sees and may edit different things, so repaint the screen from scratch
     buildTree(); refreshBadge(); route();
   } }, h('option', { value: '' }, 'Loading people...'));
   mount(topEl,
