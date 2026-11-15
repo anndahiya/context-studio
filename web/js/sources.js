@@ -1,6 +1,6 @@
 import { h, mount, icon, chip, btn, loading, errorState, emptyState, num, plural, pageHeader, pager, toast, when, words, field, debounce } from './ui.js';
 import { get, post, pref, qs } from './api.js';
-import { scanAll } from './actions.js';
+import { scanAll, writeDraft } from './actions.js';
 import { go, routeFor } from './main.js';
 
 const KINDS = { application: 'Application', database: 'Database', api: 'Service (API)', bi: 'Reporting tool', document_repository: 'Document library', ai_system: 'AI system' };
@@ -25,7 +25,9 @@ export async function render(ctx) {
     button.disabled = true; lab.textContent = 'Scanning...';
     try {
       const r = await scanAll(ids);
-      lastScan = r.results; toast(`Scan finished. ${plural(r.total_items, 'item')} found in total.`);
+      lab.textContent = 'Writing the first draft...';
+      const d = await writeDraft();
+      lastScan = r.results; toast(`Scan finished. ${plural(r.total_items, 'item')} found, ${plural(d.concepts_created, 'new draft')} written.`);
       const [s2, o2] = await Promise.all([get('/api/systems'), get('/api/sources')]);
       systems.splice(0, systems.length, ...s2.systems); sources.splice(0, sources.length, ...o2.sources);
       paintAll();

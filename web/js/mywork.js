@@ -50,6 +50,7 @@ export async function render(ctx) {
   const titleOf = (k) => (TODO.find((t) => t[0] === k) || [k, words(k)])[1];
   const emptyAreas = Array.isArray(me.empty_areas) ? me.empty_areas : [];
   const emptyCard = emptyAreas.length ? h('section', { class: 'card flush need-group', id: 'todo-empty' }, h('h3', { class: 'grp-head' }, 'Areas with nothing in them yet'),
+    h('p', { class: 'muted small grp-note' }, 'Add data to one area here, or ', h('a', { href: '#sources' }, 'scan every connected system at once'), '.'),
     h('ul', { class: 'mon-list' }, emptyAreas.map((a) => h('li', null, h('div', { class: 'mon-text' }, h('b', null, 'Nothing in ' + (a.label || a.name || a.id) + ' yet')),
       btn('Add data', { size: 'small', icon: 'plus', onClick: async () => { const org2 = org || await get('/api/org').catch(() => null); addDataDialog(org2, a.id); } }))))) : null;
   const dgroups = groupsFrom(me);

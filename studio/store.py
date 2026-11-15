@@ -274,7 +274,8 @@ def reset_all(conn):
     measurecheck.ensure(conn)
     for t in KNOWLEDGE_TABLES:
         conn.execute("DELETE FROM %s" % t)
-    conn.execute("DELETE FROM settings WHERE key NOT IN ('steward_name')")
+    # people and their assignments survive a reset, so the flags that say they were seeded must survive too (or they are seeded twice)
+    conn.execute("DELETE FROM settings WHERE key NOT IN ('steward_name', 'org_seeded', 'org_dynamic_seeded')")
     conn.commit()
 
 

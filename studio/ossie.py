@@ -1512,8 +1512,12 @@ def _suggest_value(items, ops, dsid, tab, row, col, cell, value, origin, label, 
     if cur and cur.lower() == value.strip().lower():
         return  # nothing to say
     if cur:
-        items.append(_item(kind, key, "%s: %s" % (where, label.lower()), "kept",
-                           "The file has a different %s for %s; yours is confirmed, so it is kept and nothing is changed." % (nice, where), file_value=value, your_value=cur))
+        if state == "confirmed":
+            items.append(_item(kind, key, "%s: %s" % (where, label.lower()), "kept",
+                               "The file has a different %s for %s; yours is confirmed, so it is kept and nothing is changed." % (nice, where), file_value=value, your_value=cur))
+        else:
+            items.append(_item(kind, key, "%s: %s" % (where, label.lower()), "kept",
+                               "The file has a different %s for %s; yours was read from the system itself, so it is kept and nothing is changed." % (nice, where), file_value=value, your_value=cur, from_source=True))
         return
     items.append(_item(kind, key, "%s: %s" % (where, label.lower()), "suggest",
                        "Will be added as a suggested %s for %s." % (nice, where), value=value))
@@ -1540,6 +1544,7 @@ def _public(plan, apply_new):
     counts = {"datasets": {"in_file": n("dataset"), "matched": n("dataset", "same"), "new": n("dataset", "new"), "not_matched": n("dataset", "ambiguous")},
               "fields": {"in_file": st["fields_in_file"], "matched": st["fields_matched"], "new": st["fields_new"], "not_matched": n("field", "unmatched")},
               "text": {"suggest": n("dataset", "suggest", text=True) + n("field", "suggest"), "kept": n("dataset", "kept", text=True) + n("field", "kept"),
+                       "kept_from_source": sum(1 for it in plan["items"] if it["status"] == "kept" and it.get("from_source")),
                        "alternatives": n("dataset", "alternative", text=True) + n("field", "alternative")},
               "connections": {"in_file": n("connection"), "known": n("connection", "same"), "suggest": n("connection", "suggest"), "new": n("connection", "new"), "not_matched": n("connection", "unmatched", "kept")},
               "measures": {"in_file": n("measure"), "known": n("measure", "same"), "differs": n("measure", "differs"), "new": n("measure", "new")}}

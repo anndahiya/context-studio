@@ -514,6 +514,11 @@ def _put(conn, ctx, tab, row, col, value, state, actor, why=None):
                  (ctx.dsid, tab, row, col, value, state, actor, now(), why))
 
 
+def _drop_overlay(conn, ctx, tab, row, col):
+    # A typed value saved on the term itself must not stay hidden behind an older suggested (imported) cell.
+    conn.execute("DELETE FROM wb_cells WHERE dataset_id=? AND tab=? AND row_id=? AND col=?", (ctx.dsid, tab, row, col))
+
+
 def _set_state(conn, ctx, status, note=None, **kw):
     cur = ctx.state or {}
     row = {"status": status, "note": note, "submitted_by": cur.get("submitted_by"), "submitted_at": cur.get("submitted_at"), "reviewed_by": cur.get("reviewed_by"),
@@ -617,9 +622,11 @@ def _apply_one(conn, ctx, wb, ch, actor):
             return True
         if col_key == "meaning" and terms:
             review.patch_concept(conn, terms[0], {"definition": value}, actor)
+            _drop_overlay(conn, ctx, tab, row_id, col_key)
             return True
         if col_key == "sensitivity" and terms and value:
             review.patch_concept(conn, terms[0], {"sensitivity": value.lower()}, actor)
+            _drop_overlay(conn, ctx, tab, row_id, col_key)
             return True
         _put(conn, ctx, tab, row_id, col_key, value, "confirmed", actor)
         return True
@@ -628,6 +635,7 @@ def _apply_one(conn, ctx, wb, ch, actor):
             c = store.get_concept(conn, row_id)
             review.patch_concept(conn, row_id, {"definition": value}, actor)
             _concept_spec_set(conn, row_id, {"meaning": value}, actor)
+            _drop_overlay(conn, ctx, tab, row_id, col_key)
             return True
         _put(conn, ctx, tab, row_id, col_key, value, "confirmed", actor)
         return True

@@ -4,6 +4,8 @@ import { h, mount, icon, btn, linkBtn, dialog, field, plural, num, toast } from 
 import { get, post, enc, qs, getPerson } from './api.js';
 
 // Fetches a file and hands it to the browser as a download; a refusal is shown as a plain sentence instead of a page of text.
+const keptWords = (k, why) => !k ? '' : (k === 1 ? 'One name or description of yours is ' + why + ' and stays as it is.' : k + ' names or descriptions of yours are ' + why + ' and stay as they are.');
+
 export async function downloadFile(href, filename, onError) {
   try {
     const res = await fetch(href);
@@ -14,7 +16,7 @@ export async function downloadFile(href, filename, onError) {
     onError(''); return true;
   } catch (e) { onError('We could not reach Context Studio. Check that it is still running, then try again.'); return false; }
 }
-import { routeFor } from './main.js';
+import { routeFor, refreshScreen } from './main.js';
 
 export const WHAT_IT_IS = 'A file in an open standard (Apache Ossie) that describes your data sets, fields, connections and measures. Other tools that read the standard, including NVIDIA Auto Ontology, can load it.';
 
@@ -89,7 +91,7 @@ export function previewDialog({ text, source, subdomainId, areaName, preview, on
       c.text.suggest || c.text.kept || c.text.alternatives ? h('p', null, [
         c.text.suggest ? textCount(c.text.suggest) + (c.text.suggest === 1 ? ' will be added as a suggestion.' : ' will be added as suggestions.') : '',
         c.text.alternatives ? textCount(c.text.alternatives) + (c.text.alternatives === 1 ? ' already has a suggestion. It stays, and the file\'s version is kept beside it as another suggestion to choose from.' : ' already have suggestions. They stay, and the file\'s versions are kept beside them as other suggestions to choose from.') : '',
-        c.text.kept ? (c.text.kept === 1 ? 'One name or description of yours is already confirmed and stays as it is.' : c.text.kept + ' names or descriptions of yours are already confirmed and stay as they are.') : ''].filter(Boolean).join(' ')) : null,
+        keptWords(c.text.kept - (c.text.kept_from_source || 0), 'already confirmed'), keptWords(c.text.kept_from_source || 0, 'read from the system itself')].filter(Boolean).join(' ')) : null,
       !pv.will_apply && !pv.new_items ? h('p', null, 'Nothing in this file would change anything. What it holds is already in Context Studio, or is already confirmed.') : null,
       differs.length ? h('div', { class: 'banner' }, icon('copy', 18), h('div', null, h('b', null, differs.length === 1 ? differs[0] + ' is worked out differently here.' : plural(differs.length, 'measure') + ' are worked out differently here.'),
         h('p', { class: 'small' }, 'Yours is not changed. The other way is added as a suggestion, and Same or different? will show the two side by side.'))) : null,
@@ -131,5 +133,5 @@ export function previewDialog({ text, source, subdomainId, areaName, preview, on
 export async function startImport({ file, source, subdomainId, areaName }) {
   const text = await file.text();
   const pv = await post('/api/ossie/import/preview', { text, source });
-  return previewDialog({ text, source, subdomainId, areaName, preview: pv });
+  return previewDialog({ text, source, subdomainId, areaName, preview: pv, onDone: () => refreshScreen().catch(() => {}) });
 }

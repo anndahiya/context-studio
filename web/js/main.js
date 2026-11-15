@@ -154,6 +154,8 @@ async function buildTree() {
   paintNav();
 }
 
+// Re-reads the state and repaints the current screen (for example after an import).
+export async function refreshScreen() { await getState(true); refreshBadge(); route(); }
 async function refreshBadge() {
   try {
     const st = await getState();
