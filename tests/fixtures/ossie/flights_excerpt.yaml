@@ -1,0 +1,77 @@
+# Source: https://github.com/apache/ossie/blob/main/examples/flights.yaml  (Apache License 2.0; retrieved 13 Nov 2026, spec 0.3.0.dev0)
+# EXCERPT: the first concepts and the first mapped data sets of the published file, kept to cover its syntax (flow lists and maps,
+# a double-quoted text broken over two lines, quoted texts followed by comments, lists at the same indent as their key, an embedded
+# semantic_model under ontology_mappings). Licensed to the Apache Software Foundation (ASF) under the Apache License, Version 2.0.
+
+version: 0.3.0.dev0
+name: Flights
+description: Ontology of flights into and out of airports.
+requires:
+  - COUNT[Airport] > 0         # there must be at least one Airport
+  - COUNT[Carrier] > 0         # there must be at least one Carrier
+ontology:
+- concept: NrFeet
+  description: "Unit of measure for distance in feet"
+  type: ValueType
+  extends: [ Decimal ]
+- concept: CancelationCode
+  description: "The single character code that identifies the reason a flight is canceled"
+  type: ValueType
+  extends: [ String ]
+  requires: [ CancelationCode == 'A' OR CancelationCode == 'B' OR CancelationCode == 'C' OR CancelationCode == 'D' ]
+- concept: CancelationReason
+  description: "A curated set of reasons that explain why a flight is canceled"
+  type: EntityType
+  identify_by: [ code ]
+  relationships:
+  - name: code
+    roles:
+    - concept: CancelationCode
+    verbalizes: [ '{CancelationReason} is identified by {CancelationCode}']
+    multiplicity: OneToOne
+  - name: description
+    roles:
+    - concept: String
+    verbalizes: [ '{CancelationReason} has description- {String}' ]  # The hyphen after "description" is significant when verbalizing constraints
+    multiplicity: ManyToOne                                          # Each CancelationReason has at most one description String
+- concept: Market
+  type: EntityType
+  identify_by: [name]
+  relationships:
+    - name: name
+      roles: [ { concept: MarketName }]
+      verbalizes: [ '{Market} is identified by {MarketName}' ]
+      multiplicity: OneToOne
+ontology_mappings:
+- name: flights_mapping
+  semantic_model:
+    version: 0.3.0.dev0
+    name: Flights semantic model
+    datasets:
+    - name: AIRPORT
+      source: DATABASE.SCHEMA.AIRPORTS
+      description: "An airport that is identified by an IATA code."
+      fields:
+      - name: code
+        expression:
+          sql: code
+      - name: market_nm
+        expression:
+          sql: market_nm
+    - name: ROUTE
+      source: DATABASE.SCHEMA.ROUTES
+      description: "Represents the existence of one or more flights between a pair of departure
+        arrival airports."
+      fields:
+      - name: orig_airport_code
+        expression:
+          sql: orig_airport_code
+      - name: id
+        expression:
+          sql: id
+  concept_mappings:
+  - concept: Airport
+    object_mappings:
+    - referent_mappings:
+      - relationship: code
+        expression: AIRPORT.code

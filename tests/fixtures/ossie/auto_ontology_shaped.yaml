@@ -1,0 +1,89 @@
+# NOT a real export. Shaped after what the Auto Ontology v1.2.0 converter (apache/ossie-converters, nvidia/) is documented to write:
+# a flat Ossie document (version 0.2.0 appears in Auto Ontology's own tests), snake_case names with the original names kept as synonyms,
+# metrics from custom analyses, the original model embedded in an NVIDIA_AUTO_ONTOLOGY extension, and PyYAML-style layout (lists at the same
+# indent as their key, long texts wrapped over several lines, wrapped double-quoted texts with backslash line continuations).
+# The converter package itself was not available locally, so the exact bytes could not be checked. Table names match the Context Studio sample warehouse.
+version: 0.2.0
+name: claims_warehouse
+datasets:
+- name: clm_hdr
+  source: claims_warehouse.main.clm_hdr
+  primary_key:
+  - clm_id
+  description: One row for each claim as it was received from the provider, with the member,
+    the provider and the dates that matter for payment, before any adjustment is applied to it.
+  fields:
+  - name: clm_id
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: clm_id
+    datatype: Integer
+    description: "The number the plan gave the claim when it arrived, used on every \
+      \ line of the claim and on any later correction."
+    ai_context:
+      synonyms:
+      - Claim ID
+      - claim number
+  - name: mbr_id
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: mbr_id
+    datatype: Integer
+    label: Member reference
+  - name: not_in_our_scan
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: not_in_our_scan
+    datatype: String
+  nonportable_extensions:
+  - vendor_name: NVIDIA_AUTO_ONTOLOGY
+    data:
+      term: Claim
+      represents: [tbl-clm-hdr]
+- name: mbr
+  source: claims_warehouse.main.mbr
+  fields:
+  - name: mbr_id
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: mbr_id
+    datatype: Integer
+- name: brand_new_table
+  source: claims_warehouse.main.brand_new_table
+  description: A table that exists only in the file.
+  fields:
+  - name: id
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: id
+    datatype: Integer
+relationships:
+- name: clm_hdr_to_mbr
+  from: clm_hdr
+  to: mbr
+  from_columns:
+  - mbr_id
+  to_columns:
+  - mbr_id
+metrics:
+- name: total_claims_paid
+  description: All claims paid.
+  expression:
+    dialects:
+    - dialect: ANSI_SQL
+      expression: SUM(clm_hdr.clm_id)
+  ai_context:
+    synonyms:
+    - Total claims paid
+nonportable_extensions:
+- vendor_name: NVIDIA_AUTO_ONTOLOGY
+  data:
+    data_layer:
+      databases:
+      - id: db-1
+        dialect: sqlite

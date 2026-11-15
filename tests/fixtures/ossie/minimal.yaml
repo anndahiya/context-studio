@@ -1,0 +1,13 @@
+# Source: https://github.com/apache/ossie/blob/main/core-spec/spec.md ("Minimal example"; spec 0.3.0.dev0).
+# Retrieved 13 Nov 2026 through a summarising fetch, so the text is the example as summarised, not guaranteed character for character.
+version: 0.3.0.dev0
+name: sales_analytics
+datasets:
+  - name: orders
+    source: sales.public.orders
+    primary_key: [order_id]
+    fields:
+      - name: order_id
+        expression:
+          sql: order_id
+metrics: []

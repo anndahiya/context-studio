@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "title": "What we capture, and the standards it comes from",
+  "levels": {
+    "always": "Always asked",
+    "critical": "Asked for critical data",
+    "optional": "Optional"
+  },
+  "suppliers": {
+    "scan": "Read from the source",
+    "assistant": "The assistant may suggest, a person confirms",
+    "person": "Only a person can supply it"
+  },
+  "standards": [
+    {"id": "ISO/IEC 11179-3", "name": "ISO/IEC 11179-3", "covers": "How a data element is described: its name, definition, how it is represented and which values are permitted."},
+    {"id": "DCAT 3", "name": "W3C DCAT version 3", "covers": "How a data set is described in a catalogue: title, description, publisher, update frequency, access rights and where it is served."},
+    {"id": "SKOS", "name": "W3C SKOS", "covers": "How a glossary of terms is organised: preferred and alternative names, definitions and broader and related terms."},
+    {"id": "PROV-O", "name": "W3C PROV-O", "covers": "How the origin of a statement is recorded: where it was derived from and who confirmed it."},
+    {"id": "ISO/IEC 42001", "name": "ISO/IEC 42001", "covers": "What an AI management system records about each AI system: purpose, responsibility, data, oversight and policies."},
+    {"id": "NIST AI RMF", "name": "NIST AI Risk Management Framework", "covers": "How AI risk is mapped, measured and managed: purpose and limits, human oversight, accountable people."},
+    {"id": "ISO/IEC 25012", "name": "ISO/IEC 25012", "covers": "The quality characteristics of data, such as completeness, accuracy, consistency, currentness and confidentiality."},
+    {"id": "DAMA-DMBOK", "name": "DAMA-DMBOK", "covers": "Data governance roles (owner, steward, custodian), retention, sensitivity and the business glossary."}
+  ],
+  "tabs": [
+    {"key": "about", "label": "About this data", "kind": "dataset", "shape": "form", "can_add": false, "key_columns": ["business_name"]},
+    {"key": "fields", "label": "Fields", "kind": "field", "shape": "rows", "can_add": false, "key_columns": ["technical_name"]},
+    {"key": "codes", "label": "Code lists", "kind": "code_value", "shape": "rows", "can_add": true, "key_columns": ["field", "code"]},
+    {"key": "connections", "label": "Connections", "kind": "connection", "shape": "rows", "can_add": false, "key_columns": ["this_field", "connects_to"]},
+    {"key": "measures", "label": "Measures", "kind": "measure", "shape": "rows", "can_add": true, "key_columns": ["name"]},
+    {"key": "rules", "label": "Rules", "kind": "rule", "shape": "rows", "can_add": true, "key_columns": ["rule"]},
+    {"key": "used_by", "label": "Used by", "kind": "usage", "shape": "rows", "can_add": true, "key_columns": ["name"]}
+  ],
+  "kinds": {
+    "dataset": {
+      "label": "Data set",
+      "plural": "Data sets",
+      "standards": ["DCAT 3", "DAMA-DMBOK", "ISO/IEC 25012"],
+      "inputs": [
+        {"key": "business_name", "label": "Business name", "help": "The name people use when they talk about this data, so everyone finds the same thing.", "required": "always", "supplier": "assistant", "standard": "DCAT 3: dcterms:title", "input": "text", "editable": true},
+        {"key": "what_it_is", "label": "What it is", "help": "One or two sentences anyone could read to know what is in here.", "required": "always", "supplier": "assistant", "standard": "DCAT 3: dcterms:description", "input": "longtext", "editable": true},
+        {"key": "used_for", "label": "What it is used for", "help": "Tells people when this is the right data to use and when it is not.", "required": "always", "supplier": "person", "standard": "DAMA-DMBOK: intended use of data", "input": "longtext", "editable": true},
+        {"key": "owner", "label": "Owner", "help": "The person accountable for this data, who approves what is said about it. It comes from the area the data belongs to.", "required": "always", "supplier": "person", "standard": "DAMA-DMBOK: data owner role", "input": "readonly", "editable": false},
+        {"key": "steward", "label": "Steward", "help": "The person who looks after what this data means and keeps it accurate. It comes from the area the data belongs to.", "required": "always", "supplier": "person", "standard": "DAMA-DMBOK: data steward role", "input": "readonly", "editable": false},
+        {"key": "custodian", "label": "Custodian", "help": "The person who looks after the system that holds this data. It comes from the system.", "required": "critical", "supplier": "person", "standard": "DAMA-DMBOK: data custodian role", "input": "readonly", "editable": false},
+        {"key": "where_it_lives", "label": "Where it lives", "help": "The system that holds this data, so people know where to find it.", "required": "always", "supplier": "scan", "standard": "DCAT 3: dcat:accessService", "input": "readonly", "editable": false},
+        {"key": "change_frequency", "label": "How often it changes", "help": "Tells people how fresh the data is and when to expect updates.", "required": "critical", "supplier": "person", "standard": "DCAT 3: dcterms:accrualPeriodicity", "input": "pick", "editable": true, "options": ["In real time", "Daily", "Weekly", "Monthly", "Quarterly", "Yearly", "Only when someone changes it"]},
+        {"key": "retention", "label": "How long it is kept", "help": "Needed for legal retention and so old data is removed on time.", "required": "critical", "supplier": "person", "standard": "DAMA-DMBOK: records retention", "input": "text", "editable": true},
+        {"key": "sensitivity", "label": "Sensitivity", "help": "How carefully this data must be handled. Health information about a person is always restricted.", "required": "always", "supplier": "assistant", "standard": "ISO/IEC 25012: confidentiality", "input": "pick", "editable": true, "options": ["Public", "Internal", "Confidential", "Restricted"]},
+        {"key": "who_may_use", "label": "Who may use it", "help": "Who is allowed to see and use this data, and for which purposes.", "required": "always", "supplier": "person", "standard": "DCAT 3: dcterms:accessRights", "input": "longtext", "editable": true},
+        {"key": "quality_issues", "label": "Known quality issues", "help": "Problems people already know about, so nobody is surprised by them.", "required": "optional", "supplier": "person", "standard": "ISO/IEC 25012: accuracy and consistency", "input": "longtext", "editable": true}
+      ]
+    },
+    "field": {
+      "label": "Field",
+      "plural": "Fields",
+      "standards": ["ISO/IEC 11179-3", "SKOS", "ISO/IEC 25012"],
+      "inputs": [
+        {"key": "technical_name", "label": "Technical name", "help": "How the field is named in the system. Read from the source, so it is never typed.", "required": "always", "supplier": "scan", "standard": "ISO/IEC 11179-3: data element designation", "input": "readonly", "editable": false},
+        {"key": "business_name", "label": "Business name", "help": "What people call it, so a field is found by a name they know.", "required": "always", "supplier": "assistant", "standard": "ISO/IEC 11179-3: data element name", "input": "text", "editable": true},
+        {"key": "meaning", "label": "Meaning", "help": "What it describes, in a sentence a colleague would understand.", "required": "always", "supplier": "assistant", "standard": "ISO/IEC 11179-3: data element definition", "input": "longtext", "editable": true},
+        {"key": "glossary_term", "label": "Glossary term", "help": "Ties the field to the shared glossary so every team means the same thing by it.", "required": "critical", "supplier": "assistant", "standard": "SKOS: skos:exactMatch to a glossary entry", "input": "term_pick", "editable": true},
+        {"key": "value_kind", "label": "Kind of value", "help": "Whether it holds a number, text, a date or a yes or no. Read from the source.", "required": "always", "supplier": "scan", "standard": "ISO/IEC 11179-3: representation class", "input": "readonly", "editable": false},
+        {"key": "allowed_values", "label": "Allowed values", "help": "The list of values the field may hold, and what each means.", "required": "critical", "supplier": "assistant", "standard": "ISO/IEC 11179-3: permissible values", "input": "codelist_pick", "editable": false},
+        {"key": "examples", "label": "Examples", "help": "A few real values, so people can see what it looks like. Personal data is hidden.", "required": "optional", "supplier": "scan", "standard": "ISO/IEC 11179-3: example", "input": "readonly", "editable": false},
+        {"key": "sensitivity", "label": "Sensitivity", "help": "How carefully the values must be handled.", "required": "always", "supplier": "assistant", "standard": "ISO/IEC 25012: confidentiality", "input": "pick", "editable": true, "options": ["Public", "Internal", "Confidential", "Restricted"]},
+        {"key": "must_be_filled", "label": "Required", "help": "Whether every record must have a value for it.", "required": "optional", "supplier": "scan", "standard": "ISO/IEC 11179-3: obligation", "input": "readonly", "editable": false},
+        {"key": "identifies_record", "label": "Identifies a record", "help": "Whether the value is unique for each record, such as an identifier.", "required": "optional", "supplier": "scan", "standard": "ISO/IEC 11179-3: identifier", "input": "readonly", "editable": false},
+        {"key": "quality_check", "label": "Quality check", "help": "How anyone can tell that the value is good, for example never blank or always a past date.", "required": "critical", "supplier": "assistant", "standard": "ISO/IEC 25012: completeness, accuracy, currentness", "input": "text", "editable": true}
+      ]
+    },
+    "code_value": {
+      "label": "Code value",
+      "plural": "Code values",
+      "standards": ["ISO/IEC 11179-3"],
+      "inputs": [
+        {"key": "field", "label": "Field", "help": "The field that holds this code.", "required": "always", "supplier": "scan", "standard": "ISO/IEC 11179-3: value domain", "input": "readonly", "editable": false},
+        {"key": "code", "label": "Code", "help": "The value exactly as it is stored.", "required": "always", "supplier": "scan", "standard": "ISO/IEC 11179-3: permissible value", "input": "text", "editable": false},
+        {"key": "meaning", "label": "Meaning", "help": "What the code tells you, in plain words. Codes are often misread without this.", "required": "always", "supplier": "assistant", "standard": "ISO/IEC 11179-3: value meaning", "input": "text", "editable": true},
+        {"key": "still_in_use", "label": "Still in use", "help": "Whether new records can still receive this code.", "required": "critical", "supplier": "person", "standard": "ISO/IEC 11179-3: value validity", "input": "pick", "editable": true, "options": ["Yes", "No"]}
+      ]
+    },
+    "connection": {
+      "label": "Connection",
+      "plural": "Connections",
+      "standards": ["SKOS", "PROV-O"],
+      "inputs": [
+        {"key": "this_field", "label": "This field", "help": "The field on this data set that links to something else.", "required": "always", "supplier": "scan", "standard": "SKOS: skos:related", "input": "readonly", "editable": false},
+        {"key": "connects_to", "label": "Connects to", "help": "The data set and field it links to.", "required": "always", "supplier": "scan", "standard": "SKOS: skos:related", "input": "readonly", "editable": false},
+        {"key": "in_words", "label": "In words", "help": "The link as a sentence, for example each claim belongs to one member.", "required": "always", "supplier": "assistant", "standard": "SKOS: skos:note", "input": "text", "editable": true},
+        {"key": "how_sure", "label": "How sure", "help": "How well the link was proven against the data.", "required": "always", "supplier": "scan", "standard": "PROV-O: prov:wasGeneratedBy (measured match)", "input": "readonly", "editable": false},
+        {"key": "evidence", "label": "Evidence", "help": "What shows the link is real.", "required": "optional", "supplier": "scan", "standard": "PROV-O: prov:wasDerivedFrom", "input": "readonly", "editable": false}
+      ]
+    },
+    "term": {
+      "label": "Term",
+      "plural": "Terms",
+      "standards": ["SKOS", "DAMA-DMBOK", "PROV-O"],
+      "inputs": [
+        {"key": "name", "label": "Name", "help": "The name people use in meetings and reports.", "required": "always", "supplier": "assistant", "standard": "SKOS: skos:prefLabel", "input": "text", "editable": true},
+        {"key": "meaning", "label": "Meaning", "help": "What the term means in this company, in a sentence a colleague would understand.", "required": "always", "supplier": "assistant", "standard": "SKOS: skos:definition", "input": "longtext", "editable": true},
+        {"key": "also_called", "label": "Also called", "help": "Other names people use for the same thing, separated by semicolons, so searches find it.", "required": "optional", "supplier": "assistant", "standard": "SKOS: skos:altLabel", "input": "text", "editable": true},
+        {"key": "category", "label": "Category", "help": "The group it is filed under in the glossary.", "required": "optional", "supplier": "assistant", "standard": "SKOS: skos:broader", "input": "text", "editable": true},
+        {"key": "where_it_lives", "label": "Where it lives", "help": "The data fields that hold it. Read from the scan.", "required": "always", "supplier": "scan", "standard": "ISO/IEC 11179-3: data element concept", "input": "readonly", "editable": false},
+        {"key": "owner", "label": "Owner", "help": "Accountable for the meaning. It comes from the area the term belongs to unless someone is named here.", "required": "always", "supplier": "person", "standard": "DAMA-DMBOK: data owner role", "input": "readonly", "editable": false},
+        {"key": "steward", "label": "Steward", "help": "Looks after the wording. It comes from the area the term belongs to.", "required": "always", "supplier": "person", "standard": "DAMA-DMBOK: data steward role", "input": "readonly", "editable": false},
+        {"key": "shared_with", "label": "Also used by", "help": "Other areas that use this term. Only the home area edits it; the others can comment.", "required": "optional", "supplier": "person", "standard": "DAMA-DMBOK: shared business glossary", "input": "text", "editable": true},
+        {"key": "where_from", "label": "Where it comes from", "help": "The document or source the wording was taken from.", "required": "optional", "supplier": "scan", "standard": "PROV-O: prov:wasDerivedFrom", "input": "readonly", "editable": false}
+      ]
+    },
+    "measure": {
+      "label": "Measure",
+      "plural": "Measures",
+      "standards": ["DAMA-DMBOK", "ISO/IEC 25012", "PROV-O"],
+      "inputs": [
+        {"key": "name", "label": "Name", "help": "The name people use for the figure.", "required": "always", "supplier": "assistant", "standard": "SKOS: skos:prefLabel", "input": "text", "editable": true},
+        {"key": "meaning", "label": "Meaning", "help": "What the number tells you, in a sentence.", "required": "always", "supplier": "assistant", "standard": "SKOS: skos:definition", "input": "longtext", "editable": true},
+        {"key": "how_worked_out", "label": "How it is worked out", "help": "The calculation in plain words, so two teams get the same figure.", "required": "always", "supplier": "assistant", "standard": "ISO/IEC 25012: consistency", "input": "longtext", "editable": true},
+        {"key": "unit", "label": "Unit", "help": "What one unit of the figure is, such as dollars or members.", "required": "always", "supplier": "assistant", "standard": "ISO/IEC 11179-3: unit of measure", "input": "text", "editable": true},
+        {"key": "counted_per", "label": "Counted per", "help": "What it is broken down by, such as per member per month.", "required": "always", "supplier": "assistant", "standard": "ISO/IEC 11179-3: data element concept", "input": "text", "editable": true},
+        {"key": "time_basis", "label": "Time basis", "help": "Which date the figure is measured on, such as the date of service or the date paid.", "required": "always", "supplier": "assistant", "standard": "ISO/IEC 25012: currentness", "input": "text", "editable": true},
+        {"key": "conditions", "label": "Conditions", "help": "What is counted and what is left out.", "required": "optional", "supplier": "assistant", "standard": "ISO/IEC 25012: accuracy", "input": "longtext", "editable": true},
+        {"key": "owner", "label": "Owner", "help": "Accountable for the figure. It comes from the area the measure belongs to.", "required": "always", "supplier": "person", "standard": "DAMA-DMBOK: data owner role", "input": "readonly", "editable": false}
+      ]
+    },
+    "rule": {
+      "label": "Business rule",
+      "plural": "Business rules",
+      "standards": ["PROV-O", "DAMA-DMBOK"],
+      "inputs": [
+        {"key": "rule", "label": "Rule", "help": "The rule as one clear sentence.", "required": "always", "supplier": "assistant", "standard": "DAMA-DMBOK: business rule", "input": "longtext", "editable": true},
+        {"key": "applies_to", "label": "Applies to", "help": "The things the rule is about.", "required": "always", "supplier": "scan", "standard": "DAMA-DMBOK: business rule scope", "input": "readonly", "editable": false},
+        {"key": "where_from", "label": "Where it comes from", "help": "The policy or document that states the rule, so anyone can check it.", "required": "always", "supplier": "scan", "standard": "PROV-O: prov:wasDerivedFrom", "input": "readonly", "editable": false},
+        {"key": "owner", "label": "Owner", "help": "Accountable for the rule. It comes from the area the rule belongs to.", "required": "always", "supplier": "person", "standard": "DAMA-DMBOK: data owner role", "input": "readonly", "editable": false}
+      ]
+    },
+    "ai_system": {
+      "label": "AI system or agent",
+      "plural": "AI systems and agents",
+      "standards": ["ISO/IEC 42001", "NIST AI RMF"],
+      "inputs": [
+        {"key": "name", "label": "Name", "help": "What the system is called.", "required": "always", "supplier": "scan", "standard": "ISO/IEC 42001: AI system inventory", "input": "readonly", "editable": false},
+        {"key": "purpose", "label": "Purpose", "help": "What the system is for. People decide whether it is allowed from this.", "required": "always", "supplier": "scan", "standard": "ISO/IEC 42001: intended use", "input": "longtext", "editable": true},
+        {"key": "owner", "label": "Owner", "help": "The person accountable for the system.", "required": "always", "supplier": "person", "standard": "NIST AI RMF: GOVERN accountability", "input": "person_pick", "editable": true},
+        {"key": "model", "label": "Model", "help": "Which model it runs on.", "required": "always", "supplier": "scan", "standard": "ISO/IEC 42001: AI system inventory", "input": "text", "editable": true},
+        {"key": "tools", "label": "Tools and the systems they use", "help": "What the system can do and which systems it reads.", "required": "always", "supplier": "scan", "standard": "NIST AI RMF: MAP system context", "input": "readonly", "editable": false},
+        {"key": "data_used", "label": "Data it uses", "help": "The data it relies on, so its answers can be traced.", "required": "always", "supplier": "scan", "standard": "ISO/IEC 42001: data for AI systems", "input": "readonly", "editable": false},
+        {"key": "allowed_purposes", "label": "What it may be used for", "help": "The purposes it is approved for.", "required": "always", "supplier": "scan", "standard": "ISO/IEC 42001: intended use", "input": "readonly", "editable": false},
+        {"key": "human_oversight", "label": "Human oversight", "help": "Who checks what it does and how, before anything reaches a customer.", "required": "always", "supplier": "person", "standard": "NIST AI RMF: MANAGE human oversight", "input": "longtext", "editable": true},
+        {"key": "policy", "label": "Governing policy", "help": "The policy it must follow.", "required": "always", "supplier": "person", "standard": "ISO/IEC 42001: policy", "input": "text", "editable": true},
+        {"key": "known_limits", "label": "Known limits", "help": "What it should not be relied on for.", "required": "optional", "supplier": "person", "standard": "NIST AI RMF: MAP limitations", "input": "longtext", "editable": true}
+      ]
+    },
+    "usage": {
+      "label": "Use of this data",
+      "plural": "Uses of this data",
+      "standards": ["ISO/IEC 42001", "DAMA-DMBOK"],
+      "inputs": [
+        {"key": "name", "label": "Name", "help": "The system, dashboard or AI agent that reads this data.", "required": "always", "supplier": "scan", "standard": "ISO/IEC 42001: AI system inventory", "input": "text", "editable": true},
+        {"key": "kind", "label": "What it is", "help": "Whether it is a system, a dashboard or an AI agent.", "required": "always", "supplier": "scan", "standard": "DAMA-DMBOK: data lineage", "input": "readonly", "editable": false},
+        {"key": "how", "label": "How it uses this data", "help": "What it does with the data, in a few words.", "required": "optional", "supplier": "scan", "standard": "DAMA-DMBOK: data lineage", "input": "text", "editable": true}
+      ]
+    }
+  }
+}

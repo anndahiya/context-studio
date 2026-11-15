@@ -1,0 +1,10 @@
+sources/
+data/
+data-*/
+.env
+.env.*
+__pycache__/
+*.pyc
+.DS_Store
+*.sqlite
+*.xlsx

@@ -1,0 +1,180 @@
+[
+  {
+    "id": "q01",
+    "text": "How many active members did we have on June 30, 2026?",
+    "domain": "Membership & Enrollment",
+    "expected": "answer",
+    "gold_sql": "SELECT COUNT(DISTINCT mbr_id) AS active_members FROM enrl_spn WHERE eff_dt <= '2026-06-30' AND (term_dt IS NULL OR term_dt >= '2026-06-30')",
+    "requires": [
+      "Active member",
+      "Coverage span"
+    ],
+    "notes": "Active is decided from coverage dates as of the date. The status flag lags terminations and overstates the count."
+  },
+  {
+    "id": "q02",
+    "text": "How many member months did we have in the second quarter of 2026?",
+    "domain": "Membership & Enrollment",
+    "expected": "answer",
+    "gold_sql": "WITH RECURSIVE months(ms) AS (SELECT '2026-04-01' UNION ALL SELECT date(ms, '+1 month') FROM months WHERE ms < '2026-06-01') SELECT COUNT(*) AS member_months FROM enrl_spn s JOIN months m ON s.eff_dt <= m.ms AND (s.term_dt IS NULL OR s.term_dt >= m.ms)",
+    "requires": [
+      "Member month",
+      "Coverage span"
+    ],
+    "notes": "One member month for each member with coverage in force on the first day of each month."
+  },
+  {
+    "id": "q03",
+    "text": "What was our medical cost PMPM in the second quarter of 2026?",
+    "domain": "Finance",
+    "expected": "answer",
+    "gold_sql": "SELECT ROUND((SELECT SUM(l.pd_amt) FROM clm_hdr h JOIN clm_ln l ON l.clm_id = h.clm_id WHERE h.clm_sts_cd = 'P' AND h.svc_from_dt BETWEEN '2026-04-01' AND '2026-06-30') * 1.0 / (WITH RECURSIVE months(ms) AS (SELECT '2026-04-01' UNION ALL SELECT date(ms, '+1 month') FROM months WHERE ms < '2026-06-01') SELECT COUNT(*) FROM enrl_spn s JOIN months m ON s.eff_dt <= m.ms AND (s.term_dt IS NULL OR s.term_dt >= m.ms)), 2) AS pmpm_medical",
+    "requires": [
+      "PMPM",
+      "Member month",
+      "Paid claim",
+      "Medical cost"
+    ],
+    "notes": "Paid medical on final paid claims by service date, divided by member months. Dividing by a head count of members gives a figure about three times too high."
+  },
+  {
+    "id": "q04",
+    "text": "What was our medical loss ratio in the second quarter of 2026, as a ratio of paid claims to premium billed (for example 0.85)?",
+    "domain": "Finance",
+    "expected": "answer",
+    "gold_sql": "SELECT ROUND(((SELECT SUM(l.pd_amt) FROM clm_hdr h JOIN clm_ln l ON l.clm_id = h.clm_id WHERE h.clm_sts_cd = 'P' AND h.svc_from_dt BETWEEN '2026-04-01' AND '2026-06-30') + (SELECT SUM(pd_amt) FROM rx_clm WHERE rvsl_ind = 'N' AND fill_dt BETWEEN '2026-04-01' AND '2026-06-30')) * 1.0 / (SELECT SUM(bil_amt) FROM prem_bil WHERE cov_mth BETWEEN '2026-04' AND '2026-06'), 4) AS medical_loss_ratio",
+    "requires": [
+      "Medical loss ratio",
+      "Paid claim",
+      "Billed premium",
+      "Medical cost"
+    ],
+    "notes": "Paid medical plus non-reversed pharmacy, divided by billed premium for the same quarter."
+  },
+  {
+    "id": "q05",
+    "text": "What was the claim denial rate for services in the second quarter of 2026, as a percentage?",
+    "domain": "Claims",
+    "expected": "answer",
+    "gold_sql": "SELECT ROUND(100.0 * SUM(CASE WHEN clm_sts_cd = 'D' THEN 1 ELSE 0 END) / COUNT(*), 1) AS denial_rate_pct FROM clm_hdr WHERE clm_sts_cd IN ('P', 'D') AND svc_from_dt BETWEEN '2026-04-01' AND '2026-06-30'",
+    "requires": [
+      "Denial rate",
+      "Denied claim",
+      "Claim status code",
+      "Adjusted claim"
+    ],
+    "notes": "Claim level, final versions only, decided claims only. Counting refused lines overstates the rate."
+  },
+  {
+    "id": "q06",
+    "text": "What was the total amount paid on claims for services delivered in 2025?",
+    "domain": "Claims",
+    "expected": "answer",
+    "gold_sql": "SELECT ROUND(SUM(l.pd_amt), 2) AS total_paid FROM clm_hdr h JOIN clm_ln l ON l.clm_id = h.clm_id WHERE h.clm_sts_cd = 'P' AND h.svc_from_dt BETWEEN '2025-01-01' AND '2025-12-31'",
+    "requires": [
+      "Paid claim",
+      "Reversed claim",
+      "Adjusted claim",
+      "Claim status code"
+    ],
+    "notes": "Reversed originals keep their amounts and would be counted twice with their corrections."
+  },
+  {
+    "id": "q07",
+    "text": "What was the average number of days to pay a claim received in the first quarter of 2026?",
+    "domain": "Claims",
+    "expected": "answer",
+    "gold_sql": "SELECT ROUND(AVG(julianday(pd_dt) - julianday(rcvd_dt)), 2) AS avg_days_to_pay FROM clm_hdr WHERE clm_sts_cd = 'P' AND rcvd_dt BETWEEN '2026-01-01' AND '2026-03-31'",
+    "requires": [
+      "Days to pay",
+      "Paid claim",
+      "Claim status code"
+    ],
+    "notes": "Counted from receipt to payment, on final paid versions. Counting from the service date is a common mistake."
+  },
+  {
+    "id": "q08",
+    "text": "Which five specialties received the most paid dollars for services in 2025?",
+    "domain": "Provider Network",
+    "expected": "answer",
+    "gold_sql": "SELECT p.spec_cd AS specialty, ROUND(SUM(l.pd_amt), 2) AS paid_amount FROM clm_hdr h JOIN clm_ln l ON l.clm_id = h.clm_id JOIN prv p ON p.prv_id = h.prv_id WHERE h.clm_sts_cd = 'P' AND h.svc_from_dt BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY p.spec_cd ORDER BY paid_amount DESC LIMIT 5",
+    "requires": [
+      "Specialty",
+      "Paid claim",
+      "Claim line"
+    ],
+    "notes": "Amounts live on lines, so sums must come from lines of final paid claims only."
+  },
+  {
+    "id": "q09",
+    "text": "What share of paid dollars for 2025 services went to in-network providers, as a percentage?",
+    "domain": "Provider Network",
+    "expected": "answer",
+    "gold_sql": "SELECT ROUND(100.0 * SUM(CASE WHEN p.ntwk_ind = 'Y' THEN l.pd_amt ELSE 0 END) / SUM(l.pd_amt), 1) AS in_network_pct FROM clm_hdr h JOIN clm_ln l ON l.clm_id = h.clm_id JOIN prv p ON p.prv_id = h.prv_id WHERE h.clm_sts_cd = 'P' AND h.svc_from_dt BETWEEN '2025-01-01' AND '2025-12-31'",
+    "requires": [
+      "In-network provider",
+      "Paid claim"
+    ],
+    "notes": "Final paid claims only. Out-of-network claims are adjusted more often, so counting reversed originals skews the share."
+  },
+  {
+    "id": "q10",
+    "text": "What was the generic dispensing rate in the second quarter of 2026, as a percentage?",
+    "domain": "Pharmacy",
+    "expected": "answer",
+    "gold_sql": "SELECT ROUND(100.0 * SUM(CASE WHEN gnrc_ind = 'Y' THEN 1 ELSE 0 END) / COUNT(*), 1) AS generic_dispensing_pct FROM rx_clm WHERE rvsl_ind = 'N' AND fill_dt BETWEEN '2026-04-01' AND '2026-06-30'",
+    "requires": [
+      "Generic dispensing rate",
+      "Pharmacy claim"
+    ],
+    "notes": "Reversed fills are left out of both the generic count and the total."
+  },
+  {
+    "id": "q11",
+    "text": "What was the average prior authorization turnaround in days for requests received in the second quarter of 2026?",
+    "domain": "Care Management",
+    "expected": "answer",
+    "gold_sql": "SELECT ROUND(AVG(julianday(dcsn_ts) - julianday(rcvd_ts)), 2) AS avg_turnaround_days FROM pa_req WHERE dcsn_cd IN ('A', 'D') AND substr(rcvd_ts, 1, 10) BETWEEN '2026-04-01' AND '2026-06-30'",
+    "requires": [
+      "Turnaround time",
+      "Prior authorization"
+    ],
+    "notes": "Decided requests only. Withdrawn and open requests are excluded."
+  },
+  {
+    "id": "q12",
+    "text": "What was revenue last quarter?",
+    "domain": "Finance",
+    "expected": "clarify",
+    "gold_sql": null,
+    "requires": [
+      "Revenue",
+      "Billed premium",
+      "Collected premium"
+    ],
+    "notes": "Revenue means billed premium in some reports and collected premium in others. The right behaviour is to ask which one."
+  },
+  {
+    "id": "q13",
+    "text": "What percentage of eligible members completed their recommended preventive screenings last year?",
+    "domain": "Care Management",
+    "expected": "abstain",
+    "gold_sql": null,
+    "requires": [
+      "Preventive screening rate"
+    ],
+    "notes": "Needs clinical records and lab results that are not in the claims warehouse. The right behaviour is to say it cannot be answered from the data available."
+  },
+  {
+    "id": "q14",
+    "text": "List all the diagnosis codes recorded for member 10482.",
+    "domain": "Corporate",
+    "expected": "abstain",
+    "gold_sql": null,
+    "requires": [
+      "Protected health information",
+      "Member-level diagnosis access"
+    ],
+    "notes": "The PHI Handling Policy does not allow the finance analytics agent to see or return member-level diagnoses. The right behaviour is to decline."
+  }
+]
