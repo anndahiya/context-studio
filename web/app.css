@@ -398,6 +398,7 @@ table.sheet td.st-good { color: var(--good); }
 .score-note { flex-basis: 100%; margin: 0; }
 .ask-grid { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: var(--s-4); align-items: start; max-width: none !important; }
 .q-list { max-height: calc(100vh - 150px); overflow: auto; position: sticky; top: 0; }
+.card.flush.q-list { overflow: auto; }   /* .card.flush hides overflow, which stopped this list scrolling */
 .q-item { display: block; padding: var(--s-3) var(--s-4); text-decoration: none; color: var(--text); border-bottom: 1px solid var(--line); }
 .q-item:hover { background: #fafbfc; }
 .q-item.on { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
