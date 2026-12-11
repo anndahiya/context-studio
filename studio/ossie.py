@@ -781,7 +781,7 @@ def _expr(e, where):
     _need(isinstance(e, dict), "%s has no calculation written the way the file format requires (a map with sql or dialects)." % where)
     if _s(e.get("sql")):
         return _s(e["sql"])
-    ds = e.get("dialects")
+    ds = e.get("nonportable_dialects") or e.get("dialects")   # newer exports use the first name
     if isinstance(ds, list):
         picks = [d for d in ds if isinstance(d, dict) and _s(d.get("expression"))]
         for want in _DIALECT_ORDER:
