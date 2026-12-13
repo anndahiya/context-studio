@@ -1,5 +1,7 @@
 # Context Studio
 
+Built by Aanchal Dahiya.
+
 A small local demo of a **business layer** for AI agents: the place where the people who own a company's data say what it means, who is responsible for it, and which version is official. Drafts from tools (including [NVIDIA Auto Ontology](https://github.com/NVIDIA/auto-ontology), through the [Apache Ossie](https://github.com/apache/ossie) format) arrive as suggestions; stewards review only their own area; an owner publishes a release; agents read only approved releases.
 
 It ships with a made-up health insurer (members, plans, providers, medical and pharmacy claims, prior authorisation, premiums), generated on your computer. No real people or companies.
@@ -58,4 +60,4 @@ Each benchmark question has checked SQL that follows the governed definition. An
 
 ## Licence
 
-Apache License 2.0, see `LICENSE`. Apache Ossie example files in `tests/fixtures/ossie/` keep their own Apache 2.0 notice. NVIDIA Auto Ontology is a separate project with its own licence.
+Copyright 2026 Aanchal Dahiya. Apache License 2.0, see `LICENSE`. Apache Ossie example files in `tests/fixtures/ossie/` keep their own Apache 2.0 notice. NVIDIA Auto Ontology is a separate project with its own licence.
